@@ -5,7 +5,7 @@
 
 - 기준: **2026-12-19** · 2026년 귀속 연말정산(소득세법 제59조의4 · 시행령 제118조의5) · 실손보험 표준약관(보험업감독업무시행세칙 별표 15)
 - 제작·검증일: 2026-12-19 (티스토리·네이버 로그인 0회, 업로드·예약 0회)
-- GitHub Pages 배포: **아직 하지 않음** — `embed_snippet.html`의 `src`는 배포 예정 주소(`https://choinkue.github.io/medical-cost-widget/widget.html`)로 맞춰 두었습니다. 배포 핸드오프에서 저장소 생성·Pages 활성화 후 라이브 확인이 필요합니다.
+- GitHub Pages 배포: **2026-12-19 완료** — https://github.com/choinkue/medical-cost-widget (공개) · 라이브 `https://choinkue.github.io/medical-cost-widget/widget.html` HTTP 200 확인 · `embed_snippet.html`의 `src`는 이 주소로 연결됨
 
 ## 파일 구성
 
@@ -101,17 +101,19 @@
 
 ## 티스토리 임베드 방법
 
-1. `embed_snippet.html`의 `src`는 배포 예정 주소(`https://choinkue.github.io/medical-cost-widget/widget.html`)로 설정돼 있습니다. **GitHub Pages 배포가 끝난 뒤** 파일 내용을 그대로 복사합니다.
+1. `embed_snippet.html`의 `src`는 GitHub Pages 배포 주소(`https://choinkue.github.io/medical-cost-widget/widget.html`)로 연결돼 있습니다(2026-12-19 공개 배포, HTTP 200 확인). 파일 내용을 그대로 복사합니다.
 2. 티스토리 글 편집기 **HTML 모드**에서 위젯을 넣을 위치에 통째로 붙여넣습니다(3줄).
 3. 위젯이 렌더링 후 `postMessage({type:'medical-cost-widget:height', height})`로 자기 높이를 보내면, 스니펫이 iframe 높이를 그 값으로 맞춥니다(모바일 360px 하네스의 iframe 폭 336px에서 2,761px, 위젯 단독 360px 2,557px, 720px 1,742px, 최대 4,000px).
 
 > 티스토리 로그인·본문 수정은 하지 않았습니다. 기존 발행 글 수정은 로그인 묶음 승인 뒤에, 새 글·예약 글에는 발행 전에 넣는 것을 권합니다. 「내과 건강노트」의 2027-01-19 예약 예정 글 `의료비 세액공제 15%, 1월 20일 — 실손부터 빼기`(로컬 원고 `work/doctor_jan2027_policy_2posts/P1_medical-expense-tax-credit-2026-15-percent/`) 본문에 붙일 수 있습니다.
 
-## 배포(GitHub Pages) — 대기
+## 배포(GitHub Pages) — 완료 (2026-12-19)
 
-- 아직 저장소·Pages를 만들지 않았습니다(이 핸드오프 브리프는 제작·검증만 요구, 티스토리·네이버 로그인 금지).
-- 배포 핸드오프에서 `choinkue/medical-cost-widget` 공개 저장소 생성 → `widget.html`, `index.html`, `widget.js`, `config.js`, `embed_snippet.html`, `README.md`, `llms.txt` 업로드 → Pages(`main` / root) 활성화 → `https://choinkue.github.io/medical-cost-widget/widget.html` HTTP 200 확인 순서를 권합니다.
-- 배포 후 `test_widget.py`를 다시 돌리면 링크 검증까지 재확인됩니다(로컬 파일 기준 테스트이며, 배포 후에는 라이브 URL도 함께 확인 권장).
+- 공개 저장소 https://github.com/choinkue/medical-cost-widget · Pages `main` / `(root)`(legacy, HTTPS 강제) · 상태 `built`
+- 라이브: `https://choinkue.github.io/medical-cost-widget/widget.html` → **HTTP 200** · 진입점 `https://choinkue.github.io/medical-cost-widget/` → **HTTP 200** (`index.html` = `widget.html`과 동일 내용)
+- 저장소에는 `widget.html`·`index.html`·`widget.js`·`config.js`·`embed_snippet.html`·`llms.txt`·`README.md` 7개 파일만 있으며 서빙 파일이 로컬과 바이트 동일함을 확인. `test_widget.py`·`test_report.txt`·`sitemap_verified_2026-12-19.xml`·`shots/`는 로컬 전용.
+- 참고: `gh` CLI(연결된 GitHub App 토큰)로는 저장소 생성·Pages 활성화가 403 `Resource not accessible by integration`으로 막혀, 저장소 생성과 Pages 설정만 브라우저로 처리했고 푸시는 `git push`로 했습니다.
+- 배포 후 `test_widget.py`를 다시 돌리면 링크 검증까지 재확인됩니다(로컬 파일 기준 테스트).
 
 ## 설정 (`config.js`) 교체 가이드
 
