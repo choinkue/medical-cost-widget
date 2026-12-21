@@ -3,516 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>실손보험 환급 · 의료비 세액공제 실부담 계산기</title>
-<meta name="description" content="급여 본인부담금과 비급여 진료비만 넣으면 실손보험(1~4세대) 예상 청구액과 연말정산 의료비 세액공제까지 빼고 내 최종 실질 부담액을 바로 계산합니다.">
+<title>병원비 실손보험 환급 계산기 | 내과 건강노트</title>
+<meta name="description" content="실손보험 세대와 병원비만 고르면 실손보험에서 돌려받는 돈과 실제로 내는 돈, 연말정산 의료비 세금 환급을 바로 알려주는 쉬운 계산기.">
 <style>
-  :root {
-    --navy: #0f2942;
-    --navy2: #163a5f;
-    --teal: #0f766e;
-    --teal-bg: #ecfdf5;
-    --line: #d7e1ee;
-    --soft: #f4f7fb;
-    --ink: #1f2937;
-    --muted: #6b7280;
-    --amber: #b45309;
+  :root{
+    --navy:#0f2942; --ink:#16233a; --muted:#4b5563; --line:#cfd9e6;
+    --soft:#f2f6fb; --accent:#0b6b57; --accent-bg:#e8f7f1; --gold:#b45309; --gold-bg:#fff7e6;
+    --red:#b42318; --red-bg:#fef2f2;
   }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html, body { margin: 0; padding: 0; background: #ffffff; }
-  body {
-    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: var(--ink);
-    -webkit-text-size-adjust: 100%;
-    line-height: 1.45;
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0;background:#fff}
+  body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+  .w{max-width:680px;margin:0 auto;padding:14px 12px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+  .w-title{margin:0;font-size:24px;line-height:1.28;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+  .w-sub{margin:6px 0 0;font-size:17px;color:var(--muted);line-height:1.45}
+  .w-q{margin:16px 0 7px;font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
+  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--navy);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
+  .w-field{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft)}
+  .w-field:focus-within{border-color:var(--accent);background:#fff}
+  .w-field input{flex:1 1 auto;min-width:0;width:100%;height:52px;border:0;background:transparent;outline:none;font-family:inherit;font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  .w-field input::-webkit-outer-spin-button,.w-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .w-field input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+  .w-unit{flex:0 0 auto;font-size:18px;font-weight:700;color:var(--muted)}
+  .w-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .w-chip{flex:1 1 0;min-width:80px;min-height:50px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
+  .w-chip:hover{border-color:var(--navy)}
+  .w-chip.is-on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .w-chip small{display:block;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .w-chip.is-on small{color:rgba(255,255,255,.85)}
+  .w-seg{display:flex;gap:8px}
+  .w-seg .w-chip{min-height:54px}
+  .w-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+  .w-grid2 .w-chip{min-height:64px;padding:8px 6px;font-size:18px}
+  .w-hero{margin-top:16px;padding:16px 16px 15px;border-radius:16px;background:var(--navy);color:#fff}
+  .w-hero-label{margin:0;font-size:17px;font-weight:700;color:rgba(255,255,255,.85)}
+  .w-hero-value{margin:2px 0 0;font-size:clamp(30px,8vw,40px);line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+  .w-hero-line{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:18px;font-weight:700;line-height:1.45;color:#fff}
+  .w-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
+  .w-tile{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+  .w-tile-label{margin:0;font-size:16px;font-weight:700;color:var(--muted)}
+  .w-tile-value{margin:2px 0 0;font-size:24px;font-weight:800;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+  .w-tile-sub{margin:2px 0 0;font-size:15px;color:var(--muted);line-height:1.4}
+  .w-rows{margin:12px 0 0;padding:4px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .w-rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+  .w-rows>div:first-child{border-top:0}
+  .w-rows dt{font-size:17px;color:var(--muted);font-weight:600}
+  .w-rows dd{margin:0;font-size:20px;font-weight:800;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+  .w-msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:17px;font-weight:700;line-height:1.45}
+  .w-msg.ok{background:var(--accent-bg);color:#0a5a49}
+  .w-msg.warn{background:var(--red-bg);color:var(--red)}
+  .w-msg.tip{background:var(--gold-bg);color:#8a4b06}
+  .w-more{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden}
+  .w-more summary{display:flex;align-items:center;min-height:54px;padding:0 14px;font-size:17px;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
+  .w-more summary::-webkit-details-marker{display:none}
+  .w-more summary::after{content:"＋";margin-left:auto;font-size:20px;font-weight:800;color:var(--muted)}
+  .w-more[open] summary::after{content:"－"}
+  .w-more-body{padding:2px 14px 14px;background:#fff;border-top:1px solid var(--line)}
+  .w-more-body p{margin:9px 0 0;font-size:16px;line-height:1.6;color:#374151}
+  .w-more-body b{color:var(--navy)}
+  .w-cta{display:block;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none}
+  .w-cta-label{margin:0;font-size:15px;font-weight:700;color:#7de3c4}
+  .w-cta-title{margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.35}
+  .w-cta-more{margin:4px 0 0;font-size:15px;color:#cbd5e1;line-height:1.4}
+  .w-links-title{margin:14px 0 0;font-size:17px;font-weight:800;color:var(--navy)}
+  .w-links{margin:8px 0 0;padding:0;list-style:none}
+  .w-links li+li{margin-top:6px}
+  .w-links a{display:flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-size:17px;font-weight:700;text-decoration:none;line-height:1.35}
+  .w-links a::after{content:"›";margin-left:auto;color:var(--accent);font-size:20px}
+  .w-foot{margin:10px 2px 0;font-size:15px;line-height:1.55;color:#6b7280}
+  @media (max-width:359px){
+    .w-title{font-size:22px}
+    .w-field input{font-size:22px}
   }
-  .mcw {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 14px 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fff;
-    overflow: hidden;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
-  .mcw-head { padding: 2px 2px 0; }
-  .mcw-kicker {
-    margin: 0 0 3px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--teal);
-    letter-spacing: .02em;
-  }
-  .mcw-title {
-    margin: 0;
-    font-size: 19px;
-    line-height: 1.3;
-    font-weight: 800;
-    color: var(--navy);
-    letter-spacing: -.01em;
-  }
-  .mcw-sub {
-    margin: 5px 0 0;
-    font-size: 12.5px;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-  .mcw-sub b { color: var(--navy); }
-
-  /* 섹션 라벨 */
-  .mcw-label {
-    margin: 12px 2px 5px;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--navy);
-    line-height: 1.35;
-  }
-  .mcw-label span { margin-left: 4px; font-weight: 500; color: var(--muted); font-size: 10.5px; }
-
-  /* 실손보험 세대 */
-  .mcw-gen-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-  @media (min-width: 560px) {
-    .mcw-gen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-  .mcw-gen { position: relative; min-width: 0; }
-  .mcw-gen input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .mcw-gen-box {
-    display: block;
-    padding: 7px 8px 8px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #fff;
-    cursor: pointer;
-    line-height: 1.25;
-  }
-  .mcw-gen-box b { display: block; font-size: 13.5px; font-weight: 800; color: var(--navy); }
-  .mcw-gen-box small { display: block; margin-top: 1px; font-size: 10.5px; color: var(--muted); }
-  .mcw-gen input:checked + .mcw-gen-box { background: var(--navy); border-color: var(--navy); }
-  .mcw-gen input:checked + .mcw-gen-box b { color: #fff; }
-  .mcw-gen input:checked + .mcw-gen-box small { color: rgba(255, 255, 255, .78); }
-  .mcw-gen input:focus-visible + .mcw-gen-box { outline: 2px solid var(--teal); outline-offset: 1px; }
-  .mcw-gen-desc {
-    margin: 6px 0 0;
-    padding: 7px 10px 8px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: var(--soft);
-    font-size: 11px;
-    line-height: 1.5;
-    color: #4b5563;
-  }
-  .mcw-gen-desc b { color: var(--navy); }
-
-  /* 진료 구분 · 의료기관 */
-  .mcw-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .mcw-seg {
-    flex: 1 1 240px;
-    min-width: 0;
-    margin: 0;
-    padding: 5px 8px 8px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .mcw-seg legend { padding: 0 4px; font-size: 11.5px; font-weight: 700; color: var(--navy); }
-  .mcw-seg legend small { margin-left: 3px; font-weight: 500; font-size: 10px; color: var(--muted); }
-  .mcw-seg label { position: relative; flex: 1 1 0; min-width: 0; text-align: center; }
-  .mcw-seg.cols-2 label { flex: 1 1 calc(50% - 4px); }
-  .mcw-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .mcw-seg span {
-    display: block;
-    padding: 7px 4px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--navy2);
-    font-size: 12.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .mcw-seg input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .mcw-seg input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 1px; }
-
-  /* 3대 비급여 특약 토글 */
-  .mcw-switch {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-top: 8px;
-    padding: 8px 10px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--soft);
-    cursor: pointer;
-  }
-  .mcw-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .mcw-switch-ui {
-    position: relative;
-    flex: 0 0 auto;
-    width: 38px;
-    height: 22px;
-    border-radius: 999px;
-    background: #cbd5e1;
-    transition: background .15s ease;
-  }
-  .mcw-switch-ui::after {
-    content: "";
-    position: absolute;
-    top: 3px; left: 3px;
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    background: #fff;
-    transition: transform .15s ease;
-  }
-  .mcw-switch input:checked + .mcw-switch-ui { background: var(--teal); }
-  .mcw-switch input:checked + .mcw-switch-ui::after { transform: translateX(16px); }
-  .mcw-switch input:focus-visible + .mcw-switch-ui { outline: 2px solid var(--teal); outline-offset: 2px; }
-  .mcw-switch-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
-  .mcw-switch-text b { font-size: 12.5px; color: var(--navy); }
-  .mcw-switch-text small { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
-
-  /* 금액 입력 */
-  .mcw-inputs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .mcw-field {
-    min-width: 0;
-    background: var(--soft);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 10px 8px;
-  }
-  .mcw-field label {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-    line-height: 1.3;
-    margin-bottom: 1px;
-  }
-  .mcw-field label small { font-weight: 500; font-size: 10px; }
-  .mcw-input-wrap { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
-  .mcw-input-wrap input {
-    width: 100%;
-    min-width: 0;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    outline: none;
-    font-family: inherit;
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--navy);
-    font-variant-numeric: tabular-nums;
-  }
-  .mcw-input-wrap span { font-size: 12px; color: var(--muted); white-space: nowrap; }
-  .mcw-field:focus-within { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15, 118, 110, .14); }
-  @media (max-width: 559px) {
-    .mcw-field.is-wide { grid-column: 1 / -1; }
-  }
-
-  /* 의료비 대상 선택 */
-  .mcw-tax-row { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-  .mcw-tax-row label { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--navy); }
-  .mcw-tax-row select {
-    flex: 1 1 220px;
-    min-width: 0;
-    width: 100%;
-    padding: 7px 9px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: #fff;
-    color: var(--navy);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .mcw-tax-row select:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
-
-  /* 요약 타일 */
-  .mcw-summary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 11px;
-  }
-  .mcw-stat {
-    min-width: 0;
-    padding: 8px 10px 9px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--soft);
-  }
-  .mcw-stat.is-hero { grid-column: 1 / -1; background: var(--navy); border-color: var(--navy); }
-  @media (min-width: 640px) {
-    .mcw-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .mcw-stat.is-hero { grid-column: auto; }
-  }
-  .mcw-stat-label { margin: 0; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.3; }
-  .mcw-stat.is-hero .mcw-stat-label { color: rgba(255, 255, 255, .72); }
-  .mcw-stat-value {
-    margin: 2px 0 0;
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--navy);
-    line-height: 1.3;
-    letter-spacing: -.01em;
-    font-variant-numeric: tabular-nums;
-  }
-  .mcw-stat.is-hero .mcw-stat-value { color: #fff; font-size: 22px; }
-  .mcw-stat-sub { margin: 1px 0 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
-  .mcw-stat.is-hero .mcw-stat-sub { color: rgba(255, 255, 255, .78); }
-
-  /* 상세 카드 */
-  .mcw-card {
-    min-width: 0;
-    margin-top: 9px;
-    padding: 10px 12px 11px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #fff;
-  }
-  .mcw-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-  .mcw-card h2 { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--navy); line-height: 1.3; }
-  .mcw-badge {
-    flex: 0 0 auto;
-    max-width: 62%;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: #e2e8f0;
-    color: #475569;
-    font-size: 10.5px;
-    font-weight: 700;
-    line-height: 1.4;
-    text-align: right;
-  }
-  .mcw-badge.is-ok { background: var(--teal); color: #fff; }
-  .mcw-badge.is-no { background: #e2e8f0; color: #475569; }
-  .mcw-badge.is-gen { background: #fef3c7; color: var(--amber); }
-  .mcw-rows { margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
-  .mcw-rows > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    min-width: 0;
-    padding-top: 4px;
-    border-top: 1px solid #edf2f8;
-  }
-  .mcw-rows > div:first-child { border-top: 0; padding-top: 0; }
-  .mcw-rows dt { flex: 1 1 auto; min-width: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
-  .mcw-rows dd {
-    flex: 0 0 auto;
-    max-width: 62%;
-    margin: 0;
-    text-align: right;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--navy);
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-  .mcw-rows dd em { margin-left: 3px; font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--teal); }
-  .mcw-rows > div.is-strong { margin-top: 1px; padding-top: 6px; border-top: 1px dashed var(--line); }
-  .mcw-rows > div.is-strong dt { color: var(--navy); font-weight: 700; }
-  .mcw-rows > div.is-strong dd { font-size: 15px; font-weight: 800; }
-  .mcw-detail {
-    margin: 8px 0 0;
-    padding-top: 6px;
-    border-top: 1px dashed var(--line);
-    font-size: 11px;
-    line-height: 1.55;
-    color: var(--muted);
-  }
-
-  /* 가정·주의 */
-  .mcw-notes {
-    margin: 10px 0 0;
-    padding: 8px 11px 9px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--soft);
-    font-size: 11px;
-    line-height: 1.55;
-    color: #4b5563;
-  }
-  .mcw-notes p { margin: 0; }
-  .mcw-notes p + p { margin-top: 3px; }
-  .mcw-notes b { color: var(--navy); }
-
-  /* 함께 보는 내과 글 */
-  .mcw-links {
-    margin-top: 11px;
-    padding: 11px 12px 11px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #0f2942 0%, #163a5f 100%);
-    color: #fff;
-  }
-  .mcw-links-eyebrow { margin: 0 0 2px; font-size: 10.5px; font-weight: 700; color: #7dd3c7; letter-spacing: .02em; }
-  .mcw-links-title { margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.35; }
-  .mcw-link-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .mcw-link-list li { min-width: 0; }
-  .mcw-link-list a {
-    display: block;
-    padding: 8px 10px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, .10);
-    color: #fff;
-    text-decoration: none;
-    line-height: 1.35;
-  }
-  .mcw-link-list a:hover { background: rgba(255, 255, 255, .17); }
-  .mcw-link-list b { display: block; font-size: 12.5px; font-weight: 700; }
-  .mcw-link-list small { display: block; margin-top: 2px; font-size: 10.5px; line-height: 1.45; color: #cbd5e1; }
-
-  .mcw-foot { margin: 9px 2px 0; font-size: 10.5px; line-height: 1.55; color: #6b7280; }
-  .mcw-foot b { color: var(--navy); }
-  .mcw-foot a { color: var(--teal); font-weight: 700; text-decoration: none; }
 </style>
 </head>
 <body>
-<main class="mcw" id="mcw-root">
-  <header class="mcw-head">
-    <p class="mcw-kicker">내과 건강노트 · 실손보험·의료비 계산기</p>
-    <h1 class="mcw-title">실손보험 환급 · 의료비 세액공제 실부담 계산기</h1>
-    <p class="mcw-sub">영수증의 <b>급여 본인부담금</b>과 <b>비급여 진료비</b>를 넣으면 실손보험 예상 청구액, 실손 차감 후 실부담액, 연말정산 의료비 세액공제까지 한 번에 계산합니다.</p>
+<main class="w" id="mcw-root">
+  <header>
+    <h1 class="w-title">병원비, 실손보험 타서 얼마 내나요?</h1>
+    <p class="w-sub">보험 세대와 병원비만 고르면 돌려받을 돈을 바로 알려드려요.</p>
   </header>
 
-  <section aria-label="실손보험 세대 선택">
-    <p class="mcw-label">실손보험 세대 <span>보험증권의 최초 가입일 기준</span></p>
-    <div class="mcw-gen-grid">
-      <label class="mcw-gen"><input type="radio" name="mcw-generation" value="1"><span class="mcw-gen-box"><b>1세대</b><small>~2009.9 · 구실손</small></span></label>
-      <label class="mcw-gen"><input type="radio" name="mcw-generation" value="2"><span class="mcw-gen-box"><b>2세대</b><small>2009.10~2017.3</small></span></label>
-      <label class="mcw-gen"><input type="radio" name="mcw-generation" value="3"><span class="mcw-gen-box"><b>3세대</b><small>2017.4~2021.6 · 착한실손</small></span></label>
-      <label class="mcw-gen"><input type="radio" name="mcw-generation" value="4" checked><span class="mcw-gen-box"><b>4세대</b><small>2021.7~2026.5</small></span></label>
-    </div>
-    <p class="mcw-gen-desc" id="mcw-gen-desc">-</p>
-  </section>
-
-  <section class="mcw-opts" aria-label="진료 조건">
-    <fieldset class="mcw-seg">
-      <legend>진료 구분</legend>
-      <label><input type="radio" name="mcw-visit" value="outpatient" checked><span>외래(통원)</span></label>
-      <label><input type="radio" name="mcw-visit" value="inpatient"><span>입원</span></label>
-    </fieldset>
-    <fieldset class="mcw-seg cols-2" id="mcw-inst-field">
-      <legend>의료기관 <small>영수증의 기관 종별</small></legend>
-      <label><input type="radio" name="mcw-institution" value="clinic" checked><span>의원</span></label>
-      <label><input type="radio" name="mcw-institution" value="hospital"><span>병원</span></label>
-      <label><input type="radio" name="mcw-institution" value="general"><span>종합병원</span></label>
-      <label><input type="radio" name="mcw-institution" value="tertiary"><span>상급종합</span></label>
-    </fieldset>
-  </section>
-
-  <label class="mcw-switch" id="mcw-rider-field" for="mcw-rider3" hidden>
-    <input id="mcw-rider3" type="checkbox">
-    <span class="mcw-switch-ui" aria-hidden="true"></span>
-    <span class="mcw-switch-text">
-      <b>3대 비급여 특약(30%) 가입</b>
-      <small>도수치료·비급여 주사·MRI — 입력한 비급여 진료비 전체를 3대 비급여로 가정합니다</small>
-    </span>
-  </label>
-
-  <section class="mcw-inputs" aria-label="진료비 입력">
-    <div class="mcw-field">
-      <label for="mcw-covered">급여 본인부담금</label>
-      <div class="mcw-input-wrap">
-        <input id="mcw-covered" type="number" inputmode="numeric" min="0" max="1000000000" step="1000" value="300000">
-        <span>원</span>
-      </div>
-    </div>
-    <div class="mcw-field">
-      <label for="mcw-noncovered">비급여 진료비</label>
-      <div class="mcw-input-wrap">
-        <input id="mcw-noncovered" type="number" inputmode="numeric" min="0" max="1000000000" step="1000" value="3500000">
-        <span>원</span>
-      </div>
-    </div>
-    <div class="mcw-field is-wide">
-      <label for="mcw-salary">총급여 <small>선택 · 비과세 제외</small></label>
-      <div class="mcw-input-wrap">
-        <input id="mcw-salary" type="number" inputmode="numeric" min="0" max="1000000" step="100" value="3000" placeholder="예: 3000">
-        <span>만원</span>
-      </div>
-    </div>
-  </section>
-
-  <div class="mcw-tax-row">
-    <label for="mcw-tax-target">의료비 대상</label>
-    <select id="mcw-tax-target">
-      <option value="general" selected>일반 부양가족 (연 700만원 한도 · 15%)</option>
-      <option value="exempt">본인·6세 이하·65세 이상·장애인·산정특례 (한도 없음 · 15%)</option>
-      <option value="premature">미숙아·선천성이상아 (한도 없음 · 20%)</option>
-      <option value="infertility">난임시술비 (한도 없음 · 30%)</option>
-    </select>
+  <p class="w-q" id="mcw-q-gen"><b>1</b>실손보험은 몇 세대인가요?</p>
+  <div class="w-grid2" role="group" aria-labelledby="mcw-q-gen" id="mcw-gen-chips">
+    <button type="button" class="w-chip" data-gen="1">1세대<small>2009년 9월 이전</small></button>
+    <button type="button" class="w-chip" data-gen="2">2세대<small>2009.10~2017.3</small></button>
+    <button type="button" class="w-chip" data-gen="3">3세대<small>2017.4~2021.6</small></button>
+    <button type="button" class="w-chip is-on" data-gen="4">4세대<small>2021.7 이후</small></button>
   </div>
 
-  <section class="mcw-summary" aria-live="polite" aria-label="계산 결과 요약">
-    <div class="mcw-stat">
-      <p class="mcw-stat-label">실손보험 예상 청구(환급)액</p>
-      <p class="mcw-stat-value" id="mcw-claim">-</p>
-      <p class="mcw-stat-sub" id="mcw-claim-sub">-</p>
+  <p class="w-q" id="mcw-q-visit"><b>2</b>병원에 어떻게 다녀왔나요?</p>
+  <div class="w-seg" role="group" aria-labelledby="mcw-q-visit">
+    <button type="button" class="w-chip is-on" data-visit="outpatient">통원 (외래)</button>
+    <button type="button" class="w-chip" data-visit="inpatient">입원</button>
+  </div>
+
+  <p class="w-q" id="mcw-q-covered"><b>3</b>건강보험 적용돼서 내가 낸 돈</p>
+  <div class="w-field">
+    <input id="mcw-covered" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="30" aria-labelledby="mcw-q-covered" aria-describedby="mcw-covered-unit">
+    <span class="w-unit" id="mcw-covered-unit">만원</span>
+  </div>
+  <div class="w-chips" role="group" aria-label="건강보험 적용 금액 빠른 선택">
+    <button type="button" class="w-chip" data-target="mcw-covered" data-val="10">10만원</button>
+    <button type="button" class="w-chip is-on" data-target="mcw-covered" data-val="30">30만원</button>
+    <button type="button" class="w-chip" data-target="mcw-covered" data-val="50">50만원</button>
+  </div>
+
+  <p class="w-q" id="mcw-q-noncovered"><b>4</b>건강보험 안 되는 치료비 (비급여)</p>
+  <div class="w-field">
+    <input id="mcw-noncovered" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="350" aria-labelledby="mcw-q-noncovered" aria-describedby="mcw-noncovered-unit">
+    <span class="w-unit" id="mcw-noncovered-unit">만원</span>
+  </div>
+  <div class="w-chips" role="group" aria-label="비급여 금액 빠른 선택">
+    <button type="button" class="w-chip" data-target="mcw-noncovered" data-val="100">100만원</button>
+    <button type="button" class="w-chip is-on" data-target="mcw-noncovered" data-val="350">350만원</button>
+    <button type="button" class="w-chip" data-target="mcw-noncovered" data-val="500">500만원</button>
+  </div>
+
+  <p class="w-q" id="mcw-q-salary"><b>5</b>1년 연봉 (총급여)</p>
+  <div class="w-field">
+    <input id="mcw-salary" type="number" inputmode="numeric" min="0" max="1000000" step="100" value="3000" aria-labelledby="mcw-q-salary" aria-describedby="mcw-salary-unit">
+    <span class="w-unit" id="mcw-salary-unit">만원</span>
+  </div>
+  <div class="w-chips" role="group" aria-label="연봉 빠른 선택">
+    <button type="button" class="w-chip is-on" data-target="mcw-salary" data-val="3000">3,000만원</button>
+    <button type="button" class="w-chip" data-target="mcw-salary" data-val="5000">5,000만원</button>
+    <button type="button" class="w-chip" data-target="mcw-salary" data-val="8000">8,000만원</button>
+  </div>
+
+  <section class="w-hero" aria-live="polite" aria-label="결과">
+    <p class="w-hero-label">실손보험에서 돌려받는 돈</p>
+    <p class="w-hero-value" id="mcw-claim">-</p>
+    <p class="w-hero-line" id="mcw-line">-</p>
+  </section>
+
+  <section class="w-tiles" aria-live="polite">
+    <div class="w-tile">
+      <p class="w-tile-label">내가 실제로 내는 돈</p>
+      <p class="w-tile-value" id="mcw-burden">-</p>
+      <p class="w-tile-sub" id="mcw-burden-sub">-</p>
     </div>
-    <div class="mcw-stat">
-      <p class="mcw-stat-label">실손 차감 후 본인 실부담액</p>
-      <p class="mcw-stat-value" id="mcw-after">-</p>
-      <p class="mcw-stat-sub" id="mcw-after-sub">-</p>
-    </div>
-    <div class="mcw-stat">
-      <p class="mcw-stat-label">연말정산 의료비 세액공제</p>
-      <p class="mcw-stat-value" id="mcw-tax">-</p>
-      <p class="mcw-stat-sub" id="mcw-tax-sub">-</p>
-    </div>
-    <div class="mcw-stat is-hero">
-      <p class="mcw-stat-label">최종 실질 부담액</p>
-      <p class="mcw-stat-value" id="mcw-final">-</p>
-      <p class="mcw-stat-sub" id="mcw-final-sub">-</p>
+    <div class="w-tile">
+      <p class="w-tile-label">연말정산 세금 환급</p>
+      <p class="w-tile-value" id="mcw-tax">-</p>
+      <p class="w-tile-sub" id="mcw-tax-sub">-</p>
     </div>
   </section>
 
-  <section class="mcw-card" aria-label="실손보험 계산 내역">
-    <div class="mcw-card-head">
-      <h2>실손보험 계산 내역</h2>
-      <span class="mcw-badge" id="mcw-claim-badge">-</span>
+  <dl class="w-rows" aria-live="polite">
+    <div><dt>병원비 합계</dt><dd id="mcw-r-total">-</dd></div>
+    <div><dt>실손보험 환급</dt><dd id="mcw-r-claim">-</dd></div>
+    <div><dt>실손보험 빼고 남은 병원비</dt><dd id="mcw-r-after">-</dd></div>
+    <div><dt>연말정산 의료비 세금 환급</dt><dd id="mcw-r-tax">-</dd></div>
+  </dl>
+
+  <p class="w-msg tip" id="mcw-msg">-</p>
+
+  <details class="w-more">
+    <summary>계산 기준과 주의사항</summary>
+    <div class="w-more-body">
+      <p><b>실손보험</b> 세대별 자기부담률을 적용했어요. 4세대는 급여 20%·비급여 30%, 2·3세대는 급여 10%·비급여 20%, 1세대는 자기부담 없이 통원은 한 번에 5,000원만 내요.</p>
+      <p><b>통원 최소 자기부담금</b> 4세대는 의원 1만원·비급여 3만원, 2·3세대는 의원 1만원이에요. 이 계산기는 의원(동네 병원) 기준이에요.</p>
+      <p><b>연말정산 의료비 세금 환급</b> 1년 병원비가 연봉의 3%를 넘는 금액의 15%를 돌려받아요(일반 부양가족은 연 700만원까지). 실손보험으로 돌려받은 돈은 빼고 계산해요.</p>
+      <p><b>주의</b> 2026년 기준 참고용이에요. 실제 환급액은 보험약관과 연말정산 조건에 따라 달라질 수 있어요.</p>
     </div>
-    <dl class="mcw-rows" id="mcw-claim-rows"></dl>
-    <p class="mcw-detail" id="mcw-claim-detail">-</p>
-  </section>
+  </details>
 
-  <section class="mcw-card" aria-label="연말정산 의료비 세액공제 계산 내역">
-    <div class="mcw-card-head">
-      <h2>연말정산 의료비 세액공제</h2>
-      <span class="mcw-badge" id="mcw-tax-badge">-</span>
-    </div>
-    <dl class="mcw-rows" id="mcw-tax-rows"></dl>
-    <p class="mcw-detail" id="mcw-tax-detail">-</p>
-  </section>
+  <a class="w-cta" id="mcw-cta" href="https://health-liver.tistory.com/entry/national-checkup-deadline-dec31-2026" target="_blank" rel="noopener noreferrer">
+    <p class="w-cta-label">내과 건강노트</p>
+    <p class="w-cta-title" id="mcw-cta-title">함께 보면 좋은 내과 글</p>
+  </a>
 
-  <section class="mcw-notes" id="mcw-notes" aria-label="계산 기준과 주의사항">
-    <p>계산 기준을 불러오는 중입니다.</p>
-  </section>
+  <p class="w-links-title" id="mcw-links-title">함께 보면 좋은 내과 글</p>
+  <ul class="w-links" id="mcw-links" aria-label="함께 보면 좋은 내과 글"></ul>
 
-  <section class="mcw-links" id="mcw-links" aria-label="함께 보면 좋은 내과 글" hidden>
-    <p class="mcw-links-eyebrow" id="mcw-links-eyebrow">내과 건강노트</p>
-    <h2 class="mcw-links-title" id="mcw-links-title">함께 보면 좋은 내과 글</h2>
-    <ul class="mcw-link-list" id="mcw-link-list"></ul>
-  </section>
-
-  <p class="mcw-foot">
-    <b>참고</b> 이 계산기는 공개된 실손보험 표준약관(2026년 기준)과 2026년 귀속 소득세법·시행령을 바탕으로 한 <b>참고용 추정</b>입니다. 실제 지급액은 가입 특약·공제금액·비급여 할증 구간에 따라 다르며, 보험금 지급이나 세액을 확정하지 않습니다. <span id="mcw-policy-wrap" hidden>· <a id="mcw-policy-link" href="#" target="_blank" rel="noopener noreferrer">내과 건강노트 운영 원칙</a></span>
-  </p>
+  <p class="w-foot">참고용 단순 계산이에요. 실제 보험금과 세금은 약관·개인 조건에 따라 달라질 수 있어요.</p>
 </main>
 <script src="config.js"></script>
 <script src="widget.js"></script>
