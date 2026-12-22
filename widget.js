@@ -1,7 +1,7 @@
 /*
- * 「병원비 실손보험 환급 계산기」 위젯 스크립트 — 4060 초심플 UI (2026-12-21 개편)
+ * 「병원비 실손보험 환급 계산기」 위젯 스크립트 — 친근·실용·재방문 UX (2026-12-22 리뉴얼)
  * - 외부 API·라이브러리 의존 없음. 모든 계산은 클라이언트에서 즉시 수행.
- * - 계산 핵심(calcAll·calcTax)은 원래 로직 그대로 유지하고 화면만 쉽고 크게 바꿨습니다.
+ * - 계산 핵심(calcAll·calcTax)은 그대로 유지하고 화면·저장·공유만 붙였습니다.
  * - 설정은 config.js(window.MEDICAL_COST_CONFIG)에서 읽습니다.
  */
 (function (root, factory) {
@@ -81,6 +81,15 @@
   };
 
   var POST_MESSAGE_TYPE = 'medical-cost-widget:height';
+  var STORE_KEY = 'medical-cost-widget:v2';
+  var DEMOS = {
+    worker40: { gen: '4', visit: 'inpatient', covered: 100, nonCovered: 500, salary: 5000,
+      note: '40대 직장인이 4세대 실손으로 입원·수술해 급여 100만원, 비급여 500만원을 냈다고 가정했어요.' },
+    parents60: { gen: '3', visit: 'inpatient', covered: 200, nonCovered: 300, salary: '',
+      note: '60대 부모님이 3세대 실손으로 입원해 급여 200만원, 비급여 300만원을 냈다고 가정했어요.' },
+    gen2: { gen: '2', visit: 'outpatient', covered: 20, nonCovered: 80, salary: 4000,
+      note: '2세대 실손 가입자가 통원으로 급여 20만원, 비급여 80만원을 썼다고 가정했어요.' }
+  };
 
   /* ---------- 유틸 ---------- */
 
@@ -368,8 +377,14 @@
 
   /* ---------- 화면 렌더링 ---------- */
 
+  function pct(part, whole) {
+    if (!(whole > 0)) return 0;
+    return Math.max(0, Math.min(100, part / whole * 100));
+  }
+
   function paint(res) {
     var t = res.tax;
+    var taxCredit = t.applicable ? t.credit : 0;
 
     setText('mcw-claim', fmtWon(res.claim.total));
 
@@ -402,24 +417,90 @@
     setText('mcw-r-total', fmtWon(res.total));
     setText('mcw-r-claim', '-' + fmtWon(res.claim.total));
     setText('mcw-r-after', fmtWon(res.afterInsurance));
-    setText('mcw-r-tax', '-' + fmtWon(t.applicable ? t.credit : 0));
+    setText('mcw-r-tax', '-' + fmtWon(taxCredit));
 
-    /* 오늘 할 일 1가지 */
+    /* 시각 비교 막대: 실손 환급 · 세금 환급 · 실제 내는 돈 */
+    var pClaim = pct(res.claim.total, res.total);
+    var pTax = pct(taxCredit, res.total);
+    var pMine = pct(Math.max(0, res.finalBurden), res.total);
+    var segClaim = document.getElementById('mcw-seg-claim');
+    var segTax = document.getElementById('mcw-seg-tax');
+    var segMine = document.getElementById('mcw-seg-mine');
+    if (segClaim) segClaim.style.width = pClaim.toFixed(2) + '%';
+    if (segTax) segTax.style.width = pTax.toFixed(2) + '%';
+    if (segMine) segMine.style.width = pMine.toFixed(2) + '%';
+    setText('mcw-lg-claim', fmtWon(res.claim.total));
+    setText('mcw-lg-tax', t.applicable ? fmtWon(taxCredit) : '-' );
+    setText('mcw-lg-mine', fmtWon(res.finalBurden));
+
+    /* 그래서 지금 뭐 하면 되나요? */
     var msgEl = document.getElementById('mcw-msg');
+    var nowEl = document.getElementById('mcw-now');
     if (msgEl) {
-      var cls = 'w-msg tip';
+      var cls = 'tip';
       var txt;
       if (res.total <= 0) {
-        txt = '오늘 할 일: 병원비를 넣으면 실손보험에서 돌려받을 돈을 계산해 드려요.';
+        txt = '먼저 병원비를 넣어 주세요. 급여·비급여 금액만 알면 바로 계산해 드려요.';
       } else if (res.claim.total > 0) {
-        cls = 'w-msg ok';
-        txt = '오늘 할 일: 진료비 영수증과 세부내역서를 챙겨 보험사에 실손보험을 청구하세요.';
-        if (t.applicable && t.credit > 0) txt += ' 연말정산 때 의료비도 빠짐없이 넣으세요.';
+        cls = 'ok';
+        txt = '진료비 영수증과 세부내역서를 챙겨 보험사 앱에서 실손보험을 청구하세요.';
+        if (t.applicable && t.credit > 0) txt += ' 연말정산 때 홈택스 의료비 간소화 자료도 확인하세요.';
       } else {
-        txt = '오늘 할 일: 이 조건에서는 실손보험 환급이 없어요. 내 보험 약관의 자기부담금을 확인해 보세요.';
+        txt = '이 조건에서는 실손보험 환급이 없어요. 내 보험 약관의 자기부담금(최소 공제금액)을 확인해 보세요.';
       }
-      msgEl.className = cls;
+      msgEl.className = 'w-msg ' + cls;
       msgEl.textContent = txt;
+      if (nowEl) nowEl.className = 'w-now ' + cls;
+    }
+  }
+
+  /* ---------- 가족 공유용 3줄 요약 ---------- */
+
+  function summaryText(res) {
+    if (!res) return '';
+    var t = res.tax;
+    var line3 = (t.applicable)
+      ? '연말정산 의료비 세금 환급 ' + fmtWon(t.credit) + ' · 연봉 ' + Number(t.salaryManwon).toLocaleString('ko-KR') + '만원 기준'
+      : '연봉을 넣으면 연말정산 세금 환급도 계산돼요';
+    return [
+      '병원비 실손·세금 환급 간이 계산 결과',
+      '병원비 ' + fmtWon(res.total) + ' → 실손 환급 ' + fmtWon(res.claim.total) + ' · 실제 부담 ' + fmtWon(res.finalBurden),
+      line3
+    ].join('\n');
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  var copyTimer = null;
+  function copySummary() {
+    var text = summaryText(state.lastResult);
+    if (!text) return;
+    var fb = document.getElementById('mcw-copy-feedback');
+    if (!fb) return;
+    var done = function (ok) {
+      fb.textContent = ok
+        ? '복사됐어요! 카카오톡·문자에 붙여넣어 가족에게 보내세요.'
+        : '복사가 안 됐어요. 결과를 길게 눌러 직접 복사해 주세요.';
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { fb.textContent = ''; }, 3500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
     }
   }
 
@@ -483,7 +564,70 @@
 
   /* ---------- DOM 초기화 ---------- */
 
-  var state = { cfg: null, lastResult: null, bound: false, gen: '4', visit: 'outpatient' };
+  var state = { cfg: null, lastResult: null, bound: false, gen: '4', visit: 'outpatient', demo: null, hydrated: false };
+
+  /* ---------- 저장/복원 (이 기기 브라우저에만) ---------- */
+  function persist() {
+    if (!state.hydrated) return;
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        gen: state.gen,
+        visit: state.visit,
+        covered: inputValRaw('mcw-covered'),
+        nonCovered: inputValRaw('mcw-noncovered'),
+        salary: inputValRaw('mcw-salary'),
+        demo: state.demo
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function inputValRaw(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+
+  function pushDemoButtons() {
+    var btns = document.querySelectorAll('[data-demo]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-on', btns[i].getAttribute('data-demo') === state.demo);
+      btns[i].setAttribute('aria-pressed', String(btns[i].getAttribute('data-demo') === state.demo));
+    }
+    var note = document.getElementById('mcw-demo-note');
+    if (note) {
+      if (state.demo && DEMOS[state.demo]) {
+        note.hidden = false;
+        note.textContent = DEMOS[state.demo].note;
+      } else {
+        note.hidden = true;
+        note.textContent = '';
+      }
+    }
+  }
+
+  function clearDemo() {
+    if (state.demo === null) return;
+    state.demo = null;
+    pushDemoButtons();
+  }
+
+  function restore() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
+    if (!saved || typeof saved !== 'object') return;
+    state.gen = (['1', '2', '3', '4'].indexOf(String(saved.gen)) >= 0) ? String(saved.gen) : state.gen;
+    state.visit = saved.visit === 'inpatient' ? 'inpatient' : 'outpatient';
+    var vals = { 'mcw-covered': saved.covered, 'mcw-noncovered': saved.nonCovered, 'mcw-salary': saved.salary };
+    for (var id in vals) {
+      if (!Object.prototype.hasOwnProperty.call(vals, id)) continue;
+      var el = document.getElementById(id);
+      if (!el) continue;
+      if (vals[id] === undefined || vals[id] === null) continue;
+      var n = Number(vals[id]);
+      el.value = (vals[id] === '' || !isFinite(n)) ? '' : String(n);
+    }
+    state.demo = (saved.demo && DEMOS[saved.demo]) ? saved.demo : null;
+    pushDemoButtons();
+  }
 
   function numVal(id) {
     var el = document.getElementById(id);
@@ -514,7 +658,8 @@
     var chips = document.querySelectorAll('[data-target]');
     for (var k = 0; k < chips.length; k++) {
       var el = document.getElementById(chips[k].getAttribute('data-target'));
-      var on = el && String(Number(el.value)) === chips[k].getAttribute('data-val');
+      var raw = el ? (el.value === '' ? '' : String(Number(el.value))) : null;
+      var on = el && raw === chips[k].getAttribute('data-val');
       chips[k].classList.toggle('is-on', !!on);
     }
   }
@@ -524,8 +669,10 @@
     var res = calcAll(readInputs(), state.cfg.assumptions);
     state.lastResult = res;
     syncChips();
+    pushDemoButtons();
     paint(res);
     renderLinks(state.cfg);
+    persist();
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(postHeight);
     else postHeight();
     return res;
@@ -556,8 +703,8 @@
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el) {
-        el.addEventListener('input', renderDom);
-        el.addEventListener('change', renderDom);
+        el.addEventListener('input', function () { clearDemo(); renderDom(); });
+        el.addEventListener('change', function () { clearDemo(); renderDom(); });
       }
     }
 
@@ -565,6 +712,7 @@
     for (var g = 0; g < gchips.length; g++) {
       gchips[g].addEventListener('click', function () {
         state.gen = this.getAttribute('data-gen');
+        clearDemo();
         renderDom();
       });
     }
@@ -572,6 +720,7 @@
     for (var v = 0; v < vchips.length; v++) {
       vchips[v].addEventListener('click', function () {
         state.visit = this.getAttribute('data-visit') === 'inpatient' ? 'inpatient' : 'outpatient';
+        clearDemo();
         renderDom();
       });
     }
@@ -580,9 +729,72 @@
       chips[c].addEventListener('click', function () {
         var el = document.getElementById(this.getAttribute('data-target'));
         if (el) el.value = this.getAttribute('data-val');
+        clearDemo();
         renderDom();
       });
     }
+
+    /* 금액 더하기 칩: +10만 / +50만 / +100만 / 초기화 */
+    var adders = document.querySelectorAll('[data-add]');
+    for (var a = 0; a < adders.length; a++) {
+      adders[a].addEventListener('click', function () {
+        var el = document.getElementById(this.getAttribute('data-add'));
+        var add = Number(this.getAttribute('data-val')) || 0;
+        if (el) {
+          if (add === 0) {
+            el.value = '';
+          } else {
+            var cur = Number(el.value);
+            if (!isFinite(cur) || cur < 0) cur = 0;
+            el.value = String(cur + add);
+          }
+        }
+        clearDemo();
+        renderDom();
+      });
+    }
+
+    /* 생활 예시 칩 */
+    var demos = document.querySelectorAll('[data-demo]');
+    for (var d = 0; d < demos.length; d++) {
+      demos[d].addEventListener('click', function () {
+        var key = this.getAttribute('data-demo');
+        var dd = DEMOS[key];
+        if (!dd) return;
+        state.gen = dd.gen;
+        state.visit = dd.visit;
+        var map = { 'mcw-covered': dd.covered, 'mcw-noncovered': dd.nonCovered, 'mcw-salary': dd.salary };
+        for (var id in map) {
+          if (!Object.prototype.hasOwnProperty.call(map, id)) continue;
+          var el = document.getElementById(id);
+          if (el) el.value = (map[id] === '' || map[id] === null) ? '' : String(map[id]);
+        }
+        state.demo = key;
+        renderDom();
+      });
+    }
+
+    /* 새로 입력: 입력값을 비우고 저장된 값도 지움 */
+    var resetBtn = document.getElementById('mcw-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        state.gen = '4';
+        state.visit = 'outpatient';
+        var emptyIds = ['mcw-covered', 'mcw-noncovered', 'mcw-salary'];
+        for (var e = 0; e < emptyIds.length; e++) {
+          var el = document.getElementById(emptyIds[e]);
+          if (el) el.value = '';
+        }
+        state.demo = null;
+        try { localStorage.removeItem(STORE_KEY); } catch (err) { /* ignore */ }
+        var fb = document.getElementById('mcw-copy-feedback');
+        if (fb) fb.textContent = '';
+        renderDom();
+      });
+    }
+
+    var copyBtn = document.getElementById('mcw-copy');
+    if (copyBtn) copyBtn.addEventListener('click', copySummary);
 
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', postHeight);
@@ -601,8 +813,11 @@
     state.cfg = getConfig();
     if (!document.getElementById('mcw-root')) return null;
     applyDefaults();
+    restore();
     bind();
-    return renderDom();
+    var res = renderDom();
+    state.hydrated = true;
+    return res;
   }
 
   if (typeof document !== 'undefined') {

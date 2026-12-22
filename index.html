@@ -7,85 +7,189 @@
 <meta name="description" content="실손보험 세대와 병원비만 고르면 실손보험에서 돌려받는 돈과 실제로 내는 돈, 연말정산 의료비 세금 환급을 바로 알려주는 쉬운 계산기.">
 <style>
   :root{
-    --navy:#0f2942; --ink:#16233a; --muted:#4b5563; --line:#cfd9e6;
-    --soft:#f2f6fb; --accent:#0b6b57; --accent-bg:#e8f7f1; --gold:#b45309; --gold-bg:#fff7e6;
-    --red:#b42318; --red-bg:#fef2f2;
+    --ink:#14322d; --muted:#4b6460; --line:#cfe4de; --line-soft:#e2f0ec;
+    --card:#ffffff; --soft:#f1faf6; --sky-soft:#e6f2fb;
+    --brand:#0b7a63; --brand-dark:#075a49; --brand-soft:#e2f6ef;
+    --sky:#1a75b8; --gold:#9a5b05; --gold-bg:#fff4df; --gold-line:#f0c987;
+    --red:#a5321c; --red-bg:#fdeeea;
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
-  html,body{margin:0;padding:0;background:#fff}
-  body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
-  .w{max-width:680px;margin:0 auto;padding:14px 12px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
-  .w-title{margin:0;font-size:24px;line-height:1.28;font-weight:800;color:var(--navy);letter-spacing:-.02em}
-  .w-sub{margin:6px 0 0;font-size:17px;color:var(--muted);line-height:1.45}
-  .w-q{margin:16px 0 7px;font-size:18px;font-weight:800;color:var(--navy);line-height:1.3}
-  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--navy);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
-  .w-field{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft)}
-  .w-field:focus-within{border-color:var(--accent);background:#fff}
-  .w-field input{flex:1 1 auto;min-width:0;width:100%;height:52px;border:0;background:transparent;outline:none;font-family:inherit;font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  html,body{margin:0;padding:0;background:transparent}
+  body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+  #app{padding:8px 6px 10px}
+  .w{max-width:680px;margin:0 auto;padding:20px 16px 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#ffffff 0%,#f6fcfa 100%);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 4px 18px rgba(11,122,99,.07)}
+  .w-eyebrow{display:inline-block;margin:0 0 6px;padding:3px 11px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);font-size:14px;font-weight:800}
+  .w-title{margin:0;font-size:23px;line-height:1.3;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+  .w-sub{margin:6px 0 0;font-size:17px;color:var(--muted);line-height:1.5}
+  .w-sub b{color:var(--brand-dark)}
+
+  /* 생활 예시 */
+  .w-quick{margin:14px 0 4px;padding:13px 13px 12px;border:1px solid #bfe6d9;border-radius:18px;background:linear-gradient(135deg,#e9f9f2 0%,#e8f4fc 100%)}
+  .w-quick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .w-quick-title{margin:0;font-size:15px;font-weight:800;color:var(--brand-dark)}
+  .w-ghost{flex:0 0 auto;min-height:44px;padding:0 13px;border:1.5px solid #a9d8ca;border-radius:999px;background:#fff;color:var(--brand-dark);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .w-quick-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .w-quick-chips button{flex:1 1 auto;min-height:48px;padding:6px 12px;border:1.5px solid #9fd4c4;border-radius:999px;background:#fff;color:var(--brand-dark);font-family:inherit;font-size:15px;font-weight:800;line-height:1.3;cursor:pointer}
+  .w-quick-chips button.is-on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .w-quick-note{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+
+  .w-q{margin:18px 0 7px;font-size:18px;font-weight:800;color:var(--ink);line-height:1.3}
+  .w-q b{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:6px;border-radius:999px;background:var(--brand);color:#fff;font-size:15px;text-align:center;vertical-align:2px}
+  .w-label{display:block;margin:12px 0 5px;font-size:16px;font-weight:800;color:var(--ink)}
+  .w-field{display:flex;align-items:center;gap:8px;min-height:60px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:#fff}
+  .w-field:focus-within{border-color:var(--brand);background:#fff}
+  .w-field input{flex:1 1 auto;min-width:0;width:100%;height:54px;border:0;background:transparent;outline:none;font-family:inherit;font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+  .w-field input::placeholder{color:#8a979d;font-weight:500;font-size:18px}
   .w-field input::-webkit-outer-spin-button,.w-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .w-field input[type="number"]{-moz-appearance:textfield;appearance:textfield}
-  .w-unit{flex:0 0 auto;font-size:18px;font-weight:700;color:var(--muted)}
+  .w-unit{flex:0 0 auto;font-size:17px;font-weight:700;color:var(--muted)}
   .w-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .w-chip{flex:1 1 0;min-width:80px;min-height:50px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;line-height:1.25}
-  .w-chip:hover{border-color:var(--navy)}
-  .w-chip.is-on{background:var(--navy);border-color:var(--navy);color:#fff}
-  .w-chip small{display:block;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
-  .w-chip.is-on small{color:rgba(255,255,255,.85)}
+  .w-chip{flex:1 1 0;min-width:76px;min-height:48px;padding:6px 8px;border:1.5px solid #a9d8ca;border-radius:12px;background:var(--brand-soft);color:var(--brand-dark);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;line-height:1.25;white-space:nowrap}
+  .w-chip:hover{border-color:var(--brand)}
+  .w-chip.is-on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .w-chip.is-plain{background:#fff;border-color:var(--line);color:var(--muted)}
+  .w-chip small{display:block;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .w-chip.is-on small{color:rgba(255,255,255,.88)}
   .w-seg{display:flex;gap:8px}
-  .w-seg .w-chip{min-height:54px}
-  .w-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-  .w-grid2 .w-chip{min-height:64px;padding:8px 6px;font-size:18px}
-  .w-hero{margin-top:16px;padding:16px 16px 15px;border-radius:16px;background:var(--navy);color:#fff}
-  .w-hero-label{margin:0;font-size:17px;font-weight:700;color:rgba(255,255,255,.85)}
+  .w-seg .w-chip{min-height:52px}
+  .w-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+  .w-grid2 .w-chip{min-height:64px;padding:8px 6px;font-size:17px}
+
+  .w-hero{margin-top:18px;padding:16px 16px 15px;border-radius:18px;background:linear-gradient(135deg,#0a6b57 0%,#0b7780 60%,#1565a0 100%);color:#fff;box-shadow:0 6px 18px rgba(11,122,99,.22)}
+  .w-hero-label{margin:0;font-size:16px;font-weight:700;color:rgba(255,255,255,.88)}
   .w-hero-value{margin:2px 0 0;font-size:clamp(30px,8vw,40px);line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
-  .w-hero-line{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:18px;font-weight:700;line-height:1.45;color:#fff}
-  .w-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
-  .w-tile{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
-  .w-tile-label{margin:0;font-size:16px;font-weight:700;color:var(--muted)}
-  .w-tile-value{margin:2px 0 0;font-size:clamp(19px,5.4vw,24px);font-weight:800;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .w-tile-sub{margin:2px 0 0;font-size:15px;color:var(--muted);line-height:1.4}
-  .w-rows{margin:12px 0 0;padding:4px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
-  .w-rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+  .w-hero-line{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.25);font-size:17px;font-weight:700;line-height:1.5;color:#fff}
+
+  /* 비교 막대 */
+  .w-split{margin-top:14px}
+  .w-split-bar{display:flex;height:20px;border-radius:999px;background:#e3efeb;overflow:hidden}
+  .w-split-bar span{display:block;height:100%;transition:width .25s ease}
+  .seg-claim{background:var(--brand)}
+  .seg-tax{background:#3f9bd8}
+  .seg-mine{background:#f0b64a}
+  .w-split-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:15px;font-weight:700;color:var(--muted)}
+  .w-split-legend span{display:inline-flex;align-items:center;gap:6px}
+  .w-split-legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .dot-claim{background:var(--brand)}
+  .dot-tax{background:#3f9bd8}
+  .dot-mine{background:#f0b64a}
+
+  .w-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+  .w-tile{padding:12px 13px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+  .w-tile.tax{background:var(--sky-soft);border-color:#b8d9f0}
+  .w-tile-label{margin:0;font-size:15px;font-weight:800;color:var(--muted)}
+  .w-tile-value{margin:2px 0 0;font-size:clamp(20px,5.6vw,25px);font-weight:800;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .w-tile-sub{margin:2px 0 0;font-size:14px;color:var(--muted);line-height:1.4}
+  .w-rows{margin:12px 0 0;padding:4px 14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+  .w-rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 0;border-top:1px solid var(--line-soft)}
   .w-rows>div:first-child{border-top:0}
-  .w-rows dt{font-size:17px;color:var(--muted);font-weight:600}
-  .w-rows dd{margin:0;font-size:20px;font-weight:800;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
-  .w-msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:17px;font-weight:700;line-height:1.45}
-  .w-msg.ok{background:var(--accent-bg);color:#0a5a49}
-  .w-msg.warn{background:var(--red-bg);color:var(--red)}
-  .w-msg.tip{background:var(--gold-bg);color:#8a4b06}
-  .w-more{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden}
-  .w-more summary{display:flex;align-items:center;min-height:54px;padding:0 14px;font-size:17px;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
+  .w-rows dt{font-size:16px;color:var(--muted);font-weight:600}
+  .w-rows dd{margin:0;font-size:19px;font-weight:800;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+  .w-rows>div:last-child dd{color:var(--sky)}
+
+  .w-now{margin-top:14px;padding:14px 14px 13px;border-radius:16px;background:var(--sky-soft);border:1px solid #b8d9f0}
+  .w-now-title{margin:0 0 4px;font-size:15px;font-weight:800;color:#145a8e}
+  .w-msg{margin:0;font-size:17px;font-weight:700;line-height:1.5;color:#123a52}
+  .w-msg.warn{color:var(--red)}
+  .w-msg.ok{color:#0a5a49}
+  .w-msg.tip{color:#7a4a06}
+  .w-now.ok{background:var(--brand-soft);border-color:#a9d8c4}
+  .w-now.ok .w-now-title{color:var(--brand-dark)}
+  .w-now.tip{background:var(--gold-bg);border-color:var(--gold-line)}
+  .w-now.tip .w-now-title{color:var(--gold)}
+  .w-now.warn{background:var(--red-bg);border-color:#f1b5a6}
+  .w-now.warn .w-now-title{color:var(--red)}
+
+  .w-share-btn{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+  .w-share-btn:hover{background:var(--brand-dark)}
+  .w-share-feedback{margin:8px 0 0;min-height:0;font-size:15px;font-weight:800;color:var(--brand-dark);text-align:center}
+
+  .w-more{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
+  .w-more summary{display:flex;align-items:center;min-height:54px;padding:0 14px;font-size:16px;font-weight:800;color:var(--brand-dark);cursor:pointer;list-style:none}
   .w-more summary::-webkit-details-marker{display:none}
   .w-more summary::after{content:"＋";margin-left:auto;font-size:20px;font-weight:800;color:var(--muted)}
   .w-more[open] summary::after{content:"－"}
   .w-more-body{padding:2px 14px 14px;background:#fff;border-top:1px solid var(--line)}
   .w-more-body p{margin:9px 0 0;font-size:16px;line-height:1.6;color:#374151}
-  .w-more-body b{color:var(--navy)}
-  .w-cta{display:block;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none}
-  .w-cta-label{margin:0;font-size:15px;font-weight:700;color:#7de3c4}
+  .w-more-body b{color:var(--ink)}
+  .w-cta{display:block;margin-top:14px;padding:13px 15px;border-radius:16px;background:var(--brand-dark);color:#fff;text-decoration:none}
+  .w-cta-label{margin:0;font-size:14px;font-weight:700;color:#8ee6cb}
   .w-cta-title{margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.35}
-  .w-cta-more{margin:4px 0 0;font-size:15px;color:#cbd5e1;line-height:1.4}
-  .w-links-title{margin:14px 0 0;font-size:17px;font-weight:800;color:var(--navy)}
+  .w-links-title{margin:16px 0 0;font-size:16px;font-weight:800;color:var(--brand-dark)}
   .w-links{margin:8px 0 0;padding:0;list-style:none}
   .w-links li+li{margin-top:6px}
-  .w-links a{display:flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-size:17px;font-weight:700;text-decoration:none;line-height:1.35}
-  .w-links a::after{content:"›";margin-left:auto;color:var(--accent);font-size:20px}
-  .w-foot{margin:10px 2px 0;font-size:15px;line-height:1.55;color:#6b7280}
+  .w-links a{display:flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:700;text-decoration:none;line-height:1.4}
+  .w-links a::after{content:"›";margin-left:auto;color:var(--brand);font-size:20px}
+
+  .w-related{margin-top:18px;padding-top:4px}
+  .w-related h2{margin:0 0 9px;font-size:16px;font-weight:800;color:var(--brand-dark)}
+  .w-related a{display:flex;align-items:center;gap:12px;min-height:62px;padding:9px 12px;margin-top:8px;border:1px solid var(--line);border-radius:16px;background:#f8fcfa;color:var(--ink);text-decoration:none}
+  .w-related a:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .w-related .ico{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--brand-soft);font-size:19px}
+  .w-related .txt{display:flex;flex-direction:column;min-width:0}
+  .w-related .txt b{font-size:16px;color:var(--brand-dark);line-height:1.35}
+  .w-related .txt small{font-size:14px;color:var(--muted);line-height:1.4}
+  .w-related a::after{content:"›";margin-left:auto;color:var(--brand);font-size:22px;font-weight:800}
+
+  .w-foot{margin:14px 2px 0;font-size:14px;line-height:1.6;color:#64748b}
   @media (max-width:359px){
-    .w-title{font-size:22px}
+    .w{padding:16px 12px 14px}
+    .w-title{font-size:21px}
     .w-field input{font-size:22px}
+    .w-quick-chips button{flex-basis:100%}
   }
 </style>
 </head>
 <body>
+<div id="app">
 <main class="w" id="mcw-root">
   <header>
+    <p class="w-eyebrow">내과 건강노트 · 병원비 계산</p>
     <h1 class="w-title">병원비, 실손보험 타서 얼마 내나요?</h1>
-    <p class="w-sub">보험 세대와 병원비만 고르면 돌려받을 돈을 바로 알려드려요.</p>
+    <p class="w-sub">보험 세대와 병원비만 넣으면 <b>돌려받을 돈</b>과 <b>실제 부담</b>을 바로 알려드려요.</p>
   </header>
 
-  <p class="w-q" id="mcw-q-gen"><b>1</b>실손보험은 몇 세대인가요?</p>
+  <section class="w-quick" aria-label="생활 예시로 바로 보기">
+    <div class="w-quick-head">
+      <p class="w-quick-title">내 상황과 비슷한 걸 눌러 보세요</p>
+      <button type="button" class="w-ghost" id="mcw-reset">새로 입력</button>
+    </div>
+    <div class="w-quick-chips" role="group" aria-label="생활 예시">
+      <button type="button" data-demo="worker40" aria-pressed="false">40대 직장인 입원·수술</button>
+      <button type="button" data-demo="parents60" aria-pressed="false">60대 부모님 입원</button>
+      <button type="button" data-demo="gen2" aria-pressed="false">2세대 실손 통원</button>
+    </div>
+    <p class="w-quick-note" id="mcw-demo-note" hidden></p>
+  </section>
+
+  <p class="w-q" id="mcw-q-covered"><b>1</b>병원비는 얼마였나요?</p>
+  <label class="w-label" for="mcw-covered">건강보험 적용돼서 낸 돈 (급여)</label>
+  <div class="w-field">
+    <input id="mcw-covered" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="30" aria-labelledby="mcw-q-covered" aria-describedby="mcw-covered-unit">
+    <span class="w-unit" id="mcw-covered-unit">만원</span>
+  </div>
+  <div class="w-chips" role="group" aria-label="급여 금액 더하기">
+    <button type="button" class="w-chip" data-add="mcw-covered" data-val="10">+10만</button>
+    <button type="button" class="w-chip" data-add="mcw-covered" data-val="50">+50만</button>
+    <button type="button" class="w-chip" data-add="mcw-covered" data-val="100">+100만</button>
+    <button type="button" class="w-chip is-plain" data-add="mcw-covered" data-val="0">초기화</button>
+  </div>
+
+  <label class="w-label" for="mcw-noncovered">건강보험 안 되는 치료비 (비급여)</label>
+  <div class="w-field">
+    <input id="mcw-noncovered" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="350" aria-labelledby="mcw-q-covered" aria-describedby="mcw-noncovered-unit">
+    <span class="w-unit" id="mcw-noncovered-unit">만원</span>
+  </div>
+  <div class="w-chips" role="group" aria-label="비급여 금액 더하기">
+    <button type="button" class="w-chip" data-add="mcw-noncovered" data-val="10">+10만</button>
+    <button type="button" class="w-chip" data-add="mcw-noncovered" data-val="50">+50만</button>
+    <button type="button" class="w-chip" data-add="mcw-noncovered" data-val="100">+100만</button>
+    <button type="button" class="w-chip is-plain" data-add="mcw-noncovered" data-val="0">초기화</button>
+  </div>
+
+  <p class="w-q" id="mcw-q-gen"><b>2</b>실손보험은 몇 세대인가요?</p>
   <div class="w-grid2" role="group" aria-labelledby="mcw-q-gen" id="mcw-gen-chips">
     <button type="button" class="w-chip" data-gen="1">1세대<small>2009년 9월 이전</small></button>
     <button type="button" class="w-chip" data-gen="2">2세대<small>2009.10~2017.3</small></button>
@@ -93,43 +197,22 @@
     <button type="button" class="w-chip is-on" data-gen="4">4세대<small>2021.7 이후</small></button>
   </div>
 
-  <p class="w-q" id="mcw-q-visit"><b>2</b>병원에 어떻게 다녀왔나요?</p>
+  <p class="w-q" id="mcw-q-visit"><b>3</b>병원에 어떻게 다녀왔나요?</p>
   <div class="w-seg" role="group" aria-labelledby="mcw-q-visit">
     <button type="button" class="w-chip is-on" data-visit="outpatient">통원 (외래)</button>
     <button type="button" class="w-chip" data-visit="inpatient">입원</button>
   </div>
 
-  <p class="w-q" id="mcw-q-covered"><b>3</b>건강보험 적용돼서 내가 낸 돈</p>
-  <div class="w-field">
-    <input id="mcw-covered" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="30" aria-labelledby="mcw-q-covered" aria-describedby="mcw-covered-unit">
-    <span class="w-unit" id="mcw-covered-unit">만원</span>
-  </div>
-  <div class="w-chips" role="group" aria-label="건강보험 적용 금액 빠른 선택">
-    <button type="button" class="w-chip" data-target="mcw-covered" data-val="10">10만원</button>
-    <button type="button" class="w-chip is-on" data-target="mcw-covered" data-val="30">30만원</button>
-    <button type="button" class="w-chip" data-target="mcw-covered" data-val="50">50만원</button>
-  </div>
-
-  <p class="w-q" id="mcw-q-noncovered"><b>4</b>건강보험 안 되는 치료비 (비급여)</p>
-  <div class="w-field">
-    <input id="mcw-noncovered" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="350" aria-labelledby="mcw-q-noncovered" aria-describedby="mcw-noncovered-unit">
-    <span class="w-unit" id="mcw-noncovered-unit">만원</span>
-  </div>
-  <div class="w-chips" role="group" aria-label="비급여 금액 빠른 선택">
-    <button type="button" class="w-chip" data-target="mcw-noncovered" data-val="100">100만원</button>
-    <button type="button" class="w-chip is-on" data-target="mcw-noncovered" data-val="350">350만원</button>
-    <button type="button" class="w-chip" data-target="mcw-noncovered" data-val="500">500만원</button>
-  </div>
-
-  <p class="w-q" id="mcw-q-salary"><b>5</b>1년 연봉 (총급여)</p>
+  <p class="w-q" id="mcw-q-salary"><b>4</b>1년 연봉 (총급여) <span style="font-weight:600;color:var(--muted);font-size:15px">· 모르면 비워도 돼요</span></p>
   <div class="w-field">
     <input id="mcw-salary" type="number" inputmode="numeric" min="0" max="1000000" step="100" value="3000" aria-labelledby="mcw-q-salary" aria-describedby="mcw-salary-unit">
     <span class="w-unit" id="mcw-salary-unit">만원</span>
   </div>
   <div class="w-chips" role="group" aria-label="연봉 빠른 선택">
-    <button type="button" class="w-chip is-on" data-target="mcw-salary" data-val="3000">3,000만원</button>
+    <button type="button" class="w-chip" data-target="mcw-salary" data-val="3000">3,000만원</button>
     <button type="button" class="w-chip" data-target="mcw-salary" data-val="5000">5,000만원</button>
     <button type="button" class="w-chip" data-target="mcw-salary" data-val="8000">8,000만원</button>
+    <button type="button" class="w-chip is-plain" data-target="mcw-salary" data-val="">비우기</button>
   </div>
 
   <section class="w-hero" aria-live="polite" aria-label="결과">
@@ -138,13 +221,26 @@
     <p class="w-hero-line" id="mcw-line">-</p>
   </section>
 
+  <div class="w-split" aria-hidden="true">
+    <div class="w-split-bar">
+      <span class="seg-claim" id="mcw-seg-claim"></span>
+      <span class="seg-tax" id="mcw-seg-tax"></span>
+      <span class="seg-mine" id="mcw-seg-mine"></span>
+    </div>
+    <div class="w-split-legend">
+      <span><i class="dot dot-claim"></i>실손 환급 <b id="mcw-lg-claim">-</b></span>
+      <span><i class="dot dot-tax"></i>세금 환급 <b id="mcw-lg-tax">-</b></span>
+      <span><i class="dot dot-mine"></i>실제 내는 돈 <b id="mcw-lg-mine">-</b></span>
+    </div>
+  </div>
+
   <section class="w-tiles" aria-live="polite">
     <div class="w-tile">
       <p class="w-tile-label">내가 실제로 내는 돈</p>
       <p class="w-tile-value" id="mcw-burden">-</p>
       <p class="w-tile-sub" id="mcw-burden-sub">-</p>
     </div>
-    <div class="w-tile">
+    <div class="w-tile tax">
       <p class="w-tile-label">연말정산 세금 환급</p>
       <p class="w-tile-value" id="mcw-tax">-</p>
       <p class="w-tile-sub" id="mcw-tax-sub">-</p>
@@ -158,7 +254,13 @@
     <div><dt>연말정산 의료비 세금 환급</dt><dd id="mcw-r-tax">-</dd></div>
   </dl>
 
-  <p class="w-msg tip" id="mcw-msg">-</p>
+  <div class="w-now tip" id="mcw-now">
+    <p class="w-now-title">그래서 지금 뭐 하면 되나요?</p>
+    <p class="w-msg tip" id="mcw-msg">-</p>
+  </div>
+
+  <button type="button" class="w-share-btn" id="mcw-copy">📋 가족에게 보내기 (결과 복사)</button>
+  <p class="w-share-feedback" id="mcw-copy-feedback" role="status" aria-live="polite"></p>
 
   <details class="w-more">
     <summary>계산 기준과 주의사항</summary>
@@ -178,8 +280,21 @@
   <p class="w-links-title" id="mcw-links-title">함께 보면 좋은 내과 글</p>
   <ul class="w-links" id="mcw-links" aria-label="함께 보면 좋은 내과 글"></ul>
 
-  <p class="w-foot">참고용 단순 계산이에요. 실제 보험금과 세금은 약관·개인 조건에 따라 달라질 수 있어요.</p>
+  <section class="w-related" aria-label="함께 쓰면 좋은 건강 위젯">
+    <h2>이어서 써 보세요</h2>
+    <a href="https://choinkue.github.io/nhis-refund-widget/" target="_blank" rel="noopener noreferrer">
+      <span class="ico">🏥</span>
+      <span class="txt"><b>본인부담상한제 환급 간이 조회</b><small>1년 병원비가 상한액을 넘었는지 3초 확인</small></span>
+    </a>
+    <a href="https://choinkue.github.io/health-checkup-widget/widget.html" target="_blank" rel="noopener noreferrer">
+      <span class="ico">🩺</span>
+      <span class="txt"><b>국가건강검진 수치 쉬운 판독기</b><small>혈색소·공복혈당·LDL 숫자를 쉬운 말로</small></span>
+    </a>
+  </section>
+
+  <p class="w-foot">참고용 단순 계산이에요. 실제 보험금과 세금은 약관·개인 조건에 따라 달라질 수 있어요. 입력한 값은 이 기기 브라우저에만 저장돼요.</p>
 </main>
+</div>
 <script src="config.js"></script>
 <script src="widget.js"></script>
 </body>
