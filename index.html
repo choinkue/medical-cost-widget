@@ -177,9 +177,9 @@
     <button type="button" class="w-chip is-plain" data-add="mcw-covered" data-val="0">초기화</button>
   </div>
 
-  <label class="w-label" for="mcw-noncovered">건강보험 안 되는 치료비 (비급여)</label>
+  <label class="w-label" id="mcw-lbl-noncovered" for="mcw-noncovered">건강보험 안 되는 치료비 (비급여)</label>
   <div class="w-field">
-    <input id="mcw-noncovered" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="350" aria-labelledby="mcw-q-covered" aria-describedby="mcw-noncovered-unit">
+    <input id="mcw-noncovered" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="350" aria-labelledby="mcw-lbl-noncovered" aria-describedby="mcw-noncovered-unit">
     <span class="w-unit" id="mcw-noncovered-unit">만원</span>
   </div>
   <div class="w-chips" role="group" aria-label="비급여 금액 더하기">
