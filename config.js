@@ -88,10 +88,11 @@ window.MEDICAL_COST_CONFIG = {
     ]
   },
 
-  /* 하단 참고 문단에 붙는 운영 원칙 링크 (sitemap.xml 확인 URL) */
+  /* 하단 참고 문단에 붙는 운영 원칙 링크
+   * 2026-12-26: 구 entry 글(운영 원칙, 내과 비공개 전환 예정) → /pages/editorial 로 교체(HTTP 200 확인). */
   policy: {
-    label: "내과 건강노트 운영 원칙 — 자료 검증 기준",
-    url: "https://health-liver.tistory.com/entry/blog-editorial-policy",
+    label: "내과 건강노트 운영 원칙 — 의료 정보 출처와 검수 기준",
+    url: "https://health-liver.tistory.com/pages/editorial",
     openInNewTab: true
   }
 };

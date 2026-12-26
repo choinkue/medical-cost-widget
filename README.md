@@ -134,7 +134,7 @@ window.MEDICAL_COST_CONFIG = {
     enabled: true, eyebrow: "내과 건강노트", title: "함께 보면 좋은 내과 글",
     items: [ { title: "…", url: "https://health-liver.tistory.com/entry/…", desc: "…" } ]
   },
-  policy: { label: "내과 건강노트 운영 원칙 — 자료 검증 기준", url: "https://health-liver.tistory.com/entry/blog-editorial-policy", openInNewTab: true }
+  policy: { label: "내과 건강노트 운영 원칙 — 의료 정보 출처와 검수 기준", url: "https://health-liver.tistory.com/pages/editorial", openInNewTab: true }
 };
 ```
 
@@ -186,9 +186,10 @@ RESULT: 225/225 PASS · ALL PASS
 | LDL 콜레스테롤 130, 약은 아직입니다 — 160과 기준이 갈리는 이유 | <https://health-liver.tistory.com/entry/ldl-130-statin-risk-group-2026> | sitemap ✅ · HTTP 200 |
 | 타미플루 48시간, 유행주의보엔 검사 없이 급여 | <https://health-liver.tistory.com/entry/tamiflu-48h-flu-advisory-coverage-2026> | sitemap ✅ · HTTP 200 |
 | 검진표 공복혈당 110 나왔을 때 5년 뒤 벌어지는 일 | <https://health-liver.tistory.com/entry/fasting-blood-sugar-110-prediabetes-5-years> | sitemap ✅ · HTTP 200 |
-| 내과 건강노트 운영 원칙 — 자료 검증 기준 | <https://health-liver.tistory.com/entry/blog-editorial-policy> | sitemap ✅ · HTTP 200 |
+| 내과 건강노트 운영 원칙 — 의료 정보 출처와 검수 기준 | <https://health-liver.tistory.com/pages/editorial> | 2026-12-26 교체 · HTTP 200 (구 entry 글은 비공개 전환 예정이라 사용하지 않음) |
 
 → sitemap.xml에 없는 URL은 하나도 넣지 않았습니다(추측 URL 0개).
+→ 2026-12-26: 운영 원칙 링크를 `/pages/editorial`로 교체했습니다(config.js·llms.txt·README).
 
 ## 한계와 주의
 
